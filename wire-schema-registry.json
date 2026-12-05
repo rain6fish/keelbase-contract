@@ -121,7 +121,7 @@
       "id": "audit-payload",
       "version": "v5",
       "schema": "v5/audit-payload.schema.json",
-      "title": "AI audit chain canonical payload (v5 proposal: the action enum gains `claim_settle`, so a settle decision and its refusal are a row on their own act rather than under `claim_release`; v4: `claim_release`) / AI 审计哈希链 canonical payload（v5 提案：action 枚举新增 `claim_settle`，使落定决定及其拒绝有自己的动作行而非挂在 `claim_release` 下；v4：`claim_release`）",
+      "title": "AI audit chain canonical payload (v5: the action enum gains `claim_settle`, so a settle decision and its refusal are a row on their own act rather than under `claim_release`; v4: `claim_release`) / AI 审计哈希链 canonical payload（v5：action 枚举新增 `claim_settle`，使落定决定及其拒绝有自己的动作行而非挂在 `claim_release` 下；v4：`claim_release`）",
       "source": "src/ai/audit/audit.service.ts:435-467; src/ai/audit/ai-audit-log.entity.ts; src/governance-shared/services/audit-review.service.ts; src/governance-shared/services/write-claim-decision.service.ts",
       "samples": [
         "schemas/v2/samples/audit-payload.json",
@@ -134,7 +134,7 @@
       "id": "evidence-package",
       "version": "v8",
       "schema": "evidence-package.schema.json",
-      "title": "审计证据包 keelbase-audit-evidence/1|2|3|4|5|6|7|8（v8 提案：/7 证据根加入签 revokeState —— 让步进离线可证 `reversed`；/8 包在释放条目上加入签 warrant/applicability/resolvedAt —— 使读数保证可离线验证；v7：/5 包与 /6 证据根加入签的读数种类段）",
+      "title": "审计证据包 keelbase-audit-evidence/1|2|3|4|5|6|7|8（v8：/7 证据根加入签 revokeState —— 让步进离线可证 `reversed`；/8 包在释放条目上加入签 warrant/applicability/resolvedAt —— 使读数保证可离线验证；v7：/5 包与 /6 证据根加入签的读数种类段）",
       "source": "src/governance-shared/services/audit-evidence.service.ts; src/governance-shared/services/coverage.service.ts; scripts/verify-evidence.mjs",
       "samples": [
         "schemas/v8/samples/evidence-package-v7.json",
