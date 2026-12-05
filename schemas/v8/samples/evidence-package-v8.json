@@ -1,5 +1,5 @@
 {
-  "_note": "R-10b 证据包 /5 样例：/2 形状 + 入签的 releaseReadings。仅用于契约校验与离线渲染测试，非真实证据。 / /5 package sample: the /2 shape plus the signed releaseReadings section.",
+  "_note": "R-15 证据包 /8 样例：/5 形状，releaseReadings 条目另带冻结的 warrant / applicability / resolvedAt。仅用于契约校验与离线渲染测试，非真实证据。 / /8 package sample: the /5 shape whose releaseReadings entries carry the frozen warrant / applicability / resolvedAt.",
   "exportedAt": "2026-09-11T09:30:05Z",
   "generator": "keelbase-audit-export",
   "format": "keelbase-audit-evidence/8",

@@ -1,4 +1,5 @@
 {
+  "_note": "R-12 证据根 /7 样例：/6 形状 + 入签的 revokeState。仅用于契约校验，signature 置 null —— 不是一份真实证据，也不演示验签。 / /7 evidence-root sample: the /6 shape plus the signed revokeState section. Shape sample only; signature is null, not real evidence and not a signature demonstration.",
   "exportedAt": "2026-09-08T04:24:18Z",
   "generator": "keelbase-audit-export",
   "format": "keelbase-audit-evidence/7",
@@ -128,17 +129,7 @@
   },
   "summary": null,
   "replay": null,
-  "signature": {
-    "hmac": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "sm2": {
-      "alg": "SM2-with-SM3",
-      "encoding": "raw",
-      "userId": "1234567812345678",
-      "publicKey": "04ababababababababababababababababababababababababababababababababcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
-      "keyId": "demo-sm2-2026-09",
-      "value": "9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a"
-    }
-  },
+  "signature": null,
   "targetStatusReadings": [
     {
       "id": 502,
