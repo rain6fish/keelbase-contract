@@ -5,11 +5,9 @@
 
 ---
 
-## Unreleased — proposal / 未发布 · 提案（2026-12-05）
+## v1.25.0 — 2026-12-05
 
-**Proposal only. No version bump, no tag, no release — pending user approval.**
-
-**What this proposes**
+**What changed**
 
 Three additive capabilities, carried by two new schema versions. `schemas/v8/evidence-package.schema.json` adds `keelbase-audit-evidence/7` (the `/6` evidence root plus a required, signed `revokeState` — `revokeStatus`, `targetSoftDeleted`, `observedAt`) and `keelbase-audit-evidence/8` (the `/5` package whose `releaseReadings` entries additionally carry the frozen `warrant`, `applicability` and `resolvedAt` of the deciding reading, with `dedupState` inside each `warrant.uses[*]` verdict). `schemas/v5/audit-payload.schema.json` adds `claim_settle` to the `action` enum, so a settle decision and its refusal are recorded under their own act instead of `claim_release`. `/1`–`/6` and every v4 audit row are unchanged and remain valid; `/5` keeps `releaseReadingEntry` and `/8` uses the new `releaseReadingEntryV8`, so no published definition is rewritten.
 
@@ -17,7 +15,7 @@ Three additive capabilities, carried by two new schema versions. `schemas/v8/evi
 
 A `reversed` event is currently offline-unprovable: the `/1`–`/6` side-effect section has no revoke state, so the honest answer is `unknown`. And the frozen warrant behind a release is enforced but not signed, so an offline reader cannot verify what the deciding reading supported. On the settle side, a refusal today has no row at all because the only related action, `claim_release`, would export it as a release.
 
-**未发布 · 内容**
+**变更内容**
 
 三项加性能力，落在两个新的 schema 版本里。`schemas/v8/evidence-package.schema.json` 新增 `keelbase-audit-evidence/7`（`/6` 证据根加必填、入签的 `revokeState` —— `revokeStatus`、`targetSoftDeleted`、`observedAt`）与 `keelbase-audit-evidence/8`（`/5` 包，其 `releaseReadings` 条目另带决定读数的冻结 `warrant`、`applicability`、`resolvedAt`，`dedupState` 随各 `warrant.uses[*]` 判决走）。`schemas/v5/audit-payload.schema.json` 的 `action` 枚举新增 `claim_settle`，使落定决定及其拒绝记在自己的动作下，而不是 `claim_release`。`/1`–`/6` 与全部 v4 审计行未变、仍合法；`/5` 仍用 `releaseReadingEntry`，`/8` 用新的 `releaseReadingEntryV8`，故没有任何已发布定义被重写。
 
