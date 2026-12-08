@@ -2,9 +2,9 @@
   "$schema": "https://json-schema.org/draft-07/schema#",
   "$id": "v3/audit-action-report.schema.json",
   "title": "AI Action Report (GET /audit/action-report data) — v3",
-  "description": "AI Action Report compliance report data (ActionReport). v3 adds a required top-level `releaseReadingsByKind`: one count per `claim_release` row that carries the off-chain `releaseLookups` column, bucketed by the kind of the newest copied reading under the six-answer export's rule — `receipt`, `current_state`, or `not_recorded` when the carried evidence records no kind. A refusal row carries no column and is not a release, so it is not counted; a release with an empty or kind-less copy counts as `not_recorded`. The three counts are scoped like `summary` (same user and period), and the bucket's `additionalProperties:false` keeps the key set closed. Source: governance-shared/services/audit-evidence.service.ts getActionReport + by-day.ts. / AI Action Report 合规证据包响应 data（ActionReport）。v3 新增一个必填的顶层 `releaseReadingsByKind`：凡带链外 `releaseLookups` 列的 `claim_release` 行各计一次，按六问导出的规则对最新拷贝读数分桶 —— `receipt`、`current_state`、或 `not_recorded`（拷贝证据未记录种类）。拒绝行没有该列、也不是一次释放，故不计；没有拷贝条目或种类未记录的释放计为 `not_recorded`。三个计数与 `summary` 同范围（同一用户与期间），桶内 `additionalProperties:false` 保持键集封闭。来源：governance-shared/services/audit-evidence.service.ts getActionReport + by-day.ts。",
+  "description": "AI Action Report compliance report data (ActionReport). v3 adds a required top-level `readingKinds`: release decisions counted by the kind of the newest copied reading, under the six-answer export's rule — `receipt`, `current_state`, or `not_recorded` when the copy declares no kind or R-6b's ask left no row. A refusal row carries no column and is not a release; a release with no usable newest reading (no copy, or a column that cannot be read) enters no bucket — the report does not guess a kind. The counts are scoped like `summary` (same user and period), and the bucket's `additionalProperties:false` keeps the key set closed. Source: governance-shared/services/audit-evidence.service.ts getActionReport + by-day.ts. / AI Action Report 合规证据包响应 data（ActionReport）。v3 新增一个必填的顶层 `readingKinds`：释放决定按最新拷贝读数的种类计数、规则与六问导出一致 —— `receipt`、`current_state`、或 `not_recorded`（拷贝未声明种类，或 R-6b 的「这一次询问没留下读数行」）。拒绝行没有该列、也不是一次释放；没有可用的最新读数（没有拷贝，或该列读不出）的释放不进任何桶 —— 报表不猜种类。计数与 `summary` 同范围（同一用户与期间），桶内 `additionalProperties:false` 保持键集封闭。来源：governance-shared/services/audit-evidence.service.ts getActionReport + by-day.ts。",
   "type": "object",
-  "required": ["period", "summary", "releaseReadingsByKind", "byAction", "byDay", "hashChain", "samples", "effectDiffs"],
+  "required": ["period", "summary", "readingKinds", "byAction", "byDay", "hashChain", "samples", "effectDiffs"],
   "additionalProperties": false,
   "properties": {
     "period": {
@@ -27,8 +27,8 @@
         "effects": { "type": "number" }
       }
     },
-    "releaseReadingsByKind": {
-      "description": "R-10b: release decisions counted by what their evidence says about how it knows. One count per `claim_release` row carrying `releaseLookups`; `not_recorded` covers a release whose copy has no reading, does not declare a kind, or cannot be read. Not a place for free-form keys — the set is closed. / R-10b：释放决定按「证据怎么知道」分桶。凡带 `releaseLookups` 的 `claim_release` 行各计一次；`not_recorded` 覆盖没有读数、未声明种类或读不出的释放。不是自由字段的落点 —— 键集封闭。",
+    "readingKinds": {
+      "description": "R-10b: release decisions counted by what their evidence says about how it knows. Each release enters at most one bucket; a release with no usable newest reading (no copy, or a column that cannot be read) enters none, because no kind can be claimed for it. Not a place for free-form keys — the set is closed. / R-10b：释放决定按「证据怎么知道」分桶。每个释放至多落进一个桶；没有可用的最新读数（没有拷贝，或该列读不出）的释放不进任何桶，因为无法为它声称种类。不是自由字段的落点 —— 键集封闭。",
       "type": "object",
       "required": ["receipt", "current_state", "not_recorded"],
       "additionalProperties": false,
@@ -42,7 +42,7 @@
           "type": "number"
         },
         "not_recorded": {
-          "description": "The release carries evidence but no readable kind: no reading was copied, the copy does not declare one, or the column cannot be read. / 释放带了证据却没有可读的种类：没有拷贝读数、拷贝未声明种类，或该列读不出。",
+          "description": "The copy records no kind: it declares none, or R-6b's own ask left no row so the copied items describe earlier asks. / 拷贝没有记录种类：未声明种类，或 R-6b 的「这一次询问没留下读数行」，故拷贝条目描述的是更早的问次。",
           "type": "number"
         }
       }

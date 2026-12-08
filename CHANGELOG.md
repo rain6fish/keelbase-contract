@@ -11,7 +11,7 @@
 
 **What changed**
 
-`schemas/v3/audit-action-report.schema.json` adds one required top-level section: `releaseReadingsByKind`, an object with exactly three number counts — `receipt`, `current_state` and `not_recorded`. One count is taken per `claim_release` row that carries the off-chain `releaseLookups` column, bucketed by the kind of the newest copied reading under the six-answer export's rule; `not_recorded` covers a release whose copy has no reading or an undeclared kind. A refusal row carries no column and is not a release, so it has no bucket. The bucket is a closed object (`additionalProperties:false`), never a free-form field. The v2 and v1 action-report samples become negative samples under v3; no other object changes. A new conformance vector, `audit-payload-actions-v1-vector.json`, pins the settle action closure: `claim_settle` is accepted by audit-payload v5 and rejected by v4, and the once-proposed `claim_reconcile` stays undeclared.
+`schemas/v3/audit-action-report.schema.json` adds one required top-level section: `readingKinds`, an object with exactly three number counts — `receipt`, `current_state` and `not_recorded`. Release decisions are counted by the kind of the newest copied reading under the six-answer export's rule; `not_recorded` covers a copy that declares no kind and R-6b's «the target answered, but this ask left no row». A refusal row carries no column and is not a release; a release with no usable newest reading (no copy, or a column that cannot be read) enters no bucket, because no kind can be claimed for it. The bucket is a closed object (`additionalProperties:false`), never a free-form field. The v2 and v1 action-report samples become negative samples under v3; no other object changes. A new conformance vector, `audit-payload-actions-v1-vector.json`, pins the settle action closure: `claim_settle` is accepted by audit-payload v5 and rejected by v4, and the once-proposed `claim_reconcile` stays undeclared.
 
 **Why**
 
@@ -19,7 +19,7 @@ The Action Report is a period aggregate, and before this change a reader holding
 
 **变更内容**
 
-`schemas/v3/audit-action-report.schema.json` 新增一个必填的顶层段：`releaseReadingsByKind`，一个恰好三个数字计数的对象 —— `receipt`、`current_state` 与 `not_recorded`。凡带链外 `releaseLookups` 列的 `claim_release` 行各计一次，按六问导出的规则对最新拷贝读数分桶；`not_recorded` 覆盖没有读数或种类未声明的释放。拒绝行没有该列、也不是一次释放，故无桶。该桶是封闭对象（`additionalProperties:false`），绝不是自由字段。v2 与 v1 的 Action Report 样例在 v3 下成为负样例；没有其它对象改动。新增一致性向量 `audit-payload-actions-v1-vector.json` 钉住落定动作闭集：`claim_settle` 被 audit-payload v5 接受、被 v4 拒绝，而曾备选的 `claim_reconcile` 仍不开放。
+`schemas/v3/audit-action-report.schema.json` 新增一个必填的顶层段：`readingKinds`，一个恰好三个数字计数的对象 —— `receipt`、`current_state` 与 `not_recorded`。释放决定按最新拷贝读数的种类计数，规则与六问导出一致；`not_recorded` 覆盖拷贝未声明种类的情形，以及 R-6b 的「目标答了、但这一次询问没留下读数行」。拒绝行没有该列、也不是一次释放；没有可用的最新读数（没有拷贝，或该列读不出）的释放不进任何桶，因为无法为它声称种类。该桶是封闭对象（`additionalProperties:false`），绝不是自由字段。v2 与 v1 的 Action Report 样例在 v3 下成为负样例；没有其它对象改动。新增一致性向量 `audit-payload-actions-v1-vector.json` 钉住落定动作闭集：`claim_settle` 被 audit-payload v5 接受、被 v4 拒绝，而曾备选的 `claim_reconcile` 仍不开放。
 
 **为什么**
 

@@ -462,7 +462,7 @@
       "version": "v3",
       "id": "audit-action-report",
       "schema": "audit-action-report.schema.json",
-      "title": "AI Action Report 合规证据包（GET /audit/action-report data；v3 加 `releaseReadingsByKind` 释放读数分桶，v2 的 `refused` 与 `hashChain.tableRows` 保留）",
+      "title": "AI Action Report 合规证据包（GET /audit/action-report data；v3 加 `readingKinds` 释放读数分桶，v2 的 `refused` 与 `hashChain.tableRows` 保留）",
       "source": "src/governance-shared/services/audit-evidence.service.ts getActionReport + by-day.ts",
       "samples": [
         "schemas/v3/samples/audit-action-report.json"

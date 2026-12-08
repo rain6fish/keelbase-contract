@@ -1,7 +1,7 @@
 {
   "period": { "since": "2026-09-01T00:00:00.000Z", "to": "2026-09-11T09:30:00.000Z" },
   "summary": { "executed": 40, "approved": 15, "rejected": 1, "blocked": 3, "refused": 7, "errors": 5, "effects": 15 },
-  "releaseReadingsByKind": { "receipt": 12, "current_state": 7, "not_recorded": 3 },
+  "readingKinds": { "receipt": 12, "current_state": 7, "not_recorded": 3 },
   "byAction": [
     { "action": "chat", "count": 214 },
     { "action": "tool_call", "count": 121 },
