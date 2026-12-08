@@ -313,6 +313,48 @@ const releaseEvidenceVectors = SPECS('ai-audit-log-release-evidence-v1-vector.js
     : bad(`${tag}v8 的 schema 没有声明 releaseLookups`);
 }
 
+/* ═══════════ audit-payload 的动作闭集（v4 → v5，claim_settle） ═══════════ */
+
+console.log('\n─ audit-payload 的动作闭集（v4 → v5，claim_settle）─');
+
+/**
+ * A settle decision and its refusal must be a row on their own act, not under `claim_release` — an
+ * export that read one as the other would misname every settle. The vocabulary lives in a closed
+ * enum, so opening one value is a versioned act: v5 adds `claim_settle`, v4 stays exactly as it was,
+ * and a consumer that follows v4 rejects the new payload rather than silently accepting it.
+ *
+ * 落定决定及其拒绝必须记在自己的动作下，而不是 `claim_release` —— 把一条落定读成一次释放的导出会
+ * 给每一次落定起错名字。词表在封闭枚举里，故开一个值是一次带版本的动作：v5 加 `claim_settle`，
+ * v4 原样不动，跟 v4 的消费方会拒掉新载荷而不是悄悄接受。
+ */
+const auditPayloadActionVectors = SPECS('audit-payload-actions-v1-vector.json');
+{
+  const tag = `[${auditPayloadActionVectors.vectorVersion}] `;
+  let allOk = true;
+  for (const c of auditPayloadActionVectors.cases) {
+    const schema = SPECS(c.schema);
+    const props = Object.keys(schema.properties ?? {});
+    const required = schema.required ?? [];
+    const actions = schema.properties?.action?.enum ?? [];
+    const undeclared = Object.keys(c.in).filter((k) => !props.includes(k));
+    const missing = required.filter((k) => !(k in c.in));
+    const legal = undeclared.length === 0 && missing.length === 0 && actions.includes(c.in.action);
+    if (legal !== c.expect.legal) {
+      allOk = false;
+      bad(`${tag}${c.name}`, `语料自称 ${c.expect.legal}；按 ${c.schema} 判为 ${legal}`
+        + (undeclared.length ? ` · 未声明键 ${undeclared.join(',')}` : '')
+        + (missing.length ? ` · 缺必填 ${missing.join(',')}` : ''));
+    }
+  }
+  allOk && ok(`${tag}每一条 case 与动作闭集自洽（合法的被接受、不合法的被拒）`, `${auditPayloadActionVectors.cases.length} 条`);
+
+  const v5Actions = SPECS('schemas/v5/audit-payload.schema.json').properties?.action?.enum ?? [];
+  const v4Actions = SPECS('schemas/v4/audit-payload.schema.json').properties?.action?.enum ?? [];
+  v5Actions.includes('claim_settle') && !v4Actions.includes('claim_settle')
+    ? ok(`${tag}claim_settle 只存在于 v5（v4 仍是封闭的旧枚举）`, 'v5 ✓ · v4 ✗')
+    : bad(`${tag}claim_settle 只存在于 v5`, `v5=${v5Actions.includes('claim_settle')} · v4=${v4Actions.includes('claim_settle')}`);
+}
+
 /* ═══════════ 报告 ═══════════ */
 
 const passCount = results.filter((r) => r.pass).length;
@@ -328,6 +370,7 @@ const report = {
     riskLevel: riskVectors.vectorVersion,
     governanceBinding: bindingVectors.vectorVersion,
     auditLogOutcome: outcomeVectors.vectorVersion,
+    auditPayloadActions: auditPayloadActionVectors.vectorVersion,
   },
   date: ts,
   pass: passCount,

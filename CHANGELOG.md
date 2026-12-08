@@ -5,6 +5,28 @@
 
 ---
 
+## v1.26.0 — 2026-12-08
+
+**MINOR — `audit-action-report` moves to v3 with release decisions counted by reading kind.**
+
+**What changed**
+
+`schemas/v3/audit-action-report.schema.json` adds one required top-level section: `releaseReadingsByKind`, an object with exactly three number counts — `receipt`, `current_state` and `not_recorded`. One count is taken per `claim_release` row that carries the off-chain `releaseLookups` column, bucketed by the kind of the newest copied reading under the six-answer export's rule; `not_recorded` covers a release whose copy has no reading or an undeclared kind. A refusal row carries no column and is not a release, so it has no bucket. The bucket is a closed object (`additionalProperties:false`), never a free-form field. The v2 and v1 action-report samples become negative samples under v3; no other object changes. A new conformance vector, `audit-payload-actions-v1-vector.json`, pins the settle action closure: `claim_settle` is accepted by audit-payload v5 and rejected by v4, and the once-proposed `claim_reconcile` stays undeclared.
+
+**Why**
+
+The Action Report is a period aggregate, and before this change a reader holding only that report could not answer how many releases were backed by a receipt, how many by a current-state observation, and how many recorded no kind at all. The six-answer export already makes that distinction per row; the aggregate now makes the same distinction over the same rows, using the same rule and without parsing prose. The vector keeps a settle decision from being read as a release by an implementation that has not followed the version.
+
+**变更内容**
+
+`schemas/v3/audit-action-report.schema.json` 新增一个必填的顶层段：`releaseReadingsByKind`，一个恰好三个数字计数的对象 —— `receipt`、`current_state` 与 `not_recorded`。凡带链外 `releaseLookups` 列的 `claim_release` 行各计一次，按六问导出的规则对最新拷贝读数分桶；`not_recorded` 覆盖没有读数或种类未声明的释放。拒绝行没有该列、也不是一次释放，故无桶。该桶是封闭对象（`additionalProperties:false`），绝不是自由字段。v2 与 v1 的 Action Report 样例在 v3 下成为负样例；没有其它对象改动。新增一致性向量 `audit-payload-actions-v1-vector.json` 钉住落定动作闭集：`claim_settle` 被 audit-payload v5 接受、被 v4 拒绝，而曾备选的 `claim_reconcile` 仍不开放。
+
+**为什么**
+
+Action Report 是期间聚合；在这次改动之前，只拿这份报表的读者答不出：多少释放有收据支撑、多少有当前状态观测支撑、多少根本没有记录种类。六问导出已经逐行做出这个区分；聚合现在按同一规则、对同一批行做出同样的区分，且不解析散文。向量则防止尚未跟上版本的实现把一次落定读成一次释放。
+
+---
+
 ## v1.25.0 — 2026-12-05
 
 **What changed**

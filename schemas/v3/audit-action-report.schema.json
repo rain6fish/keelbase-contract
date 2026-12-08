@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "$id": "v3/audit-action-report.schema.json",
+  "title": "AI Action Report (GET /audit/action-report data) — v3",
+  "description": "AI Action Report compliance report data (ActionReport). v3 adds a required top-level `releaseReadingsByKind`: one count per `claim_release` row that carries the off-chain `releaseLookups` column, bucketed by the kind of the newest copied reading under the six-answer export's rule — `receipt`, `current_state`, or `not_recorded` when the carried evidence records no kind. A refusal row carries no column and is not a release, so it is not counted; a release with an empty or kind-less copy counts as `not_recorded`. The three counts are scoped like `summary` (same user and period), and the bucket's `additionalProperties:false` keeps the key set closed. Source: governance-shared/services/audit-evidence.service.ts getActionReport + by-day.ts. / AI Action Report 合规证据包响应 data（ActionReport）。v3 新增一个必填的顶层 `releaseReadingsByKind`：凡带链外 `releaseLookups` 列的 `claim_release` 行各计一次，按六问导出的规则对最新拷贝读数分桶 —— `receipt`、`current_state`、或 `not_recorded`（拷贝证据未记录种类）。拒绝行没有该列、也不是一次释放，故不计；没有拷贝条目或种类未记录的释放计为 `not_recorded`。三个计数与 `summary` 同范围（同一用户与期间），桶内 `additionalProperties:false` 保持键集封闭。来源：governance-shared/services/audit-evidence.service.ts getActionReport + by-day.ts。",
+  "type": "object",
+  "required": ["period", "summary", "releaseReadingsByKind", "byAction", "byDay", "hashChain", "samples", "effectDiffs"],
+  "additionalProperties": false,
+  "properties": {
+    "period": {
+      "type": "object",
+      "required": ["since", "to"],
+      "additionalProperties": false,
+      "properties": { "since": { "type": ["string", "null"] }, "to": { "type": "string" } }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["executed", "approved", "rejected", "blocked", "refused", "errors", "effects"],
+      "additionalProperties": false,
+      "properties": {
+        "executed": { "type": "number" },
+        "approved": { "type": "number" },
+        "rejected": { "type": "number" },
+        "blocked": { "type": "number" },
+        "refused": { "type": "number" },
+        "errors": { "type": "number" },
+        "effects": { "type": "number" }
+      }
+    },
+    "releaseReadingsByKind": {
+      "description": "R-10b: release decisions counted by what their evidence says about how it knows. One count per `claim_release` row carrying `releaseLookups`; `not_recorded` covers a release whose copy has no reading, does not declare a kind, or cannot be read. Not a place for free-form keys — the set is closed. / R-10b：释放决定按「证据怎么知道」分桶。凡带 `releaseLookups` 的 `claim_release` 行各计一次；`not_recorded` 覆盖没有读数、未声明种类或读不出的释放。不是自由字段的落点 —— 键集封闭。",
+      "type": "object",
+      "required": ["receipt", "current_state", "not_recorded"],
+      "additionalProperties": false,
+      "properties": {
+        "receipt": {
+          "description": "The newest copied reading is a receipt (the target accepted the write). / 最新拷贝读数是收据（目标受理了这次写）。",
+          "type": "number"
+        },
+        "current_state": {
+          "description": "The newest copied reading is a current-state observation. / 最新拷贝读数是当前状态观测。",
+          "type": "number"
+        },
+        "not_recorded": {
+          "description": "The release carries evidence but no readable kind: no reading was copied, the copy does not declare one, or the column cannot be read. / 释放带了证据却没有可读的种类：没有拷贝读数、拷贝未声明种类，或该列读不出。",
+          "type": "number"
+        }
+      }
+    },
+    "byAction": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["action", "count"],
+        "additionalProperties": false,
+        "properties": { "action": { "type": "string" }, "count": { "type": "number" } }
+      }
+    },
+    "byDay": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["date", "executed", "approved", "rejected", "blocked", "refused", "errors"],
+        "additionalProperties": false,
+        "properties": {
+          "date": { "type": "string" },
+          "executed": { "type": "number" },
+          "approved": { "type": "number" },
+          "rejected": { "type": "number" },
+          "blocked": { "type": "number" },
+          "refused": { "type": "number" },
+          "errors": { "type": "number" }
+        }
+      }
+    },
+    "hashChain": {
+      "type": "object",
+      "required": ["valid", "checked", "brokenIndex", "tableRows"],
+      "additionalProperties": false,
+      "properties": {
+        "valid": { "type": "boolean" },
+        "checked": { "type": "number" },
+        "brokenIndex": { "type": ["number", "null"] },
+        "tableRows": { "type": "number" }
+      }
+    },
+    "samples": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "action", "isError", "createdAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "number" },
+          "action": { "type": "string" },
+          "toolName": { "type": ["string", "null"] },
+          "isError": { "type": "boolean" },
+          "errorMessage": { "type": ["string", "null"] },
+          "businessEvent": { "type": ["string", "null"] },
+          "evidence": { "type": ["string", "null"] },
+          "agentId": { "type": ["string", "null"] },
+          "createdAt": { "type": "string" }
+        }
+      }
+    },
+    "effectDiffs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "toolName", "resultType", "resultId", "createdAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "number" },
+          "toolName": { "type": "string" },
+          "resultType": { "type": "string" },
+          "resultId": { "type": ["number", "string"] },
+          "createdAt": { "type": "string" },
+          "before": { "description": "parseSnapshot(beforeSnapshot)——对象/标量/null 皆可" },
+          "after": { "description": "parseSnapshot(afterSnapshot)——对象/标量/null 皆可" }
+        }
+      }
+    }
+  }
+}
