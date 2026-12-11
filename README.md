@@ -108,6 +108,7 @@ Docker）· 想让存量 Java 系统具备 AI 能力：
 .
 ├── canonical-json-v1-vector.json     # §2.3 canonicalJSON 金样本（flat/nested/array/null/number/unicode 边界）
 ├── audit-hash-v1-vector.json         # §2 hash / legacy 派生 / 链校验 / 篡改反例
+├── evidence-signature-v1-vector.json # 证据包/证据根入签字节：固定键序（非 canonicalJSON）、root 摘要、副作用锚
 ├── ai-audit-log-outcome-v1-vector.json # AI 审计行 outcome 词表（结构化结果码）
 ├── ai-audit-log-outcome-v2-vector.json # 同上 + `not_executed`（没发生：确认窗口到期、无人裁决），当前
 ├── audit-payload-actions-v1-vector.json # audit-payload 动作闭集：v5 新增 `claim_settle`，v4 拒绝它

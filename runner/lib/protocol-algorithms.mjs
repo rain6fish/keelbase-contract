@@ -14,7 +14,7 @@
  * 消费者：verify-protocol-conformance.mjs（认证套件）、generate-protocol-vectors.mjs（语料金样本生成）、
  * 第三方实现自认证。金样本由现实现生成（实证优先），specs/protocol/*-vector.json 为机器可校验语料。
  */
-import { createHmac } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 
 /**
  * canonicalJSON：顶层键剔除 undefined 后按 UTF-16 code unit 升序；该键集在每个对象层作键白名单。
@@ -34,6 +34,66 @@ export function legacyChainKey(secret) {
 /** 当前记录 hash：HMAC(key, `${prevHash ?? 'genesis'}|${canonical}`)。 */
 export function chainHash(key, prevHash, payload) {
   return createHmac('sha256', key).update(`${prevHash ?? 'genesis'}|${canonicalJSON(payload)}`).digest('hex');
+}
+
+/**
+ * Evidence-package signed bytes (/1 /2 /5 /8): plain JSON.stringify over a fixed key order, not
+ * canonicalJSON. The order is frozen; sorting it would change every stored signature.
+ * 证据包入签字节（/1 /2 /5 /8）：固定键序的普通 JSON.stringify，不是 canonicalJSON。顺序已冻结；
+ * 排序会改变所有已存签名。
+ */
+export function evidencePackageSignedBytes(pkg) {
+  const report = pkg.report ?? {};
+  const obj = {
+    summary: report.summary,
+    hashChain: report.hashChain,
+    effectDiffs: report.effectDiffs,
+  };
+  if (pkg.format !== 'keelbase-audit-evidence/1') obj.compliance = pkg.compliance;
+  obj.chain = pkg.chain;
+  if (pkg.format === 'keelbase-audit-evidence/5' || pkg.format === 'keelbase-audit-evidence/8') {
+    obj.releaseReadings = pkg.releaseReadings;
+  }
+  obj.exportedAt = pkg.exportedAt;
+  return JSON.stringify(obj);
+}
+
+/**
+ * Evidence-root signed bytes (/3 /4 /6 /7): fixed key order, not canonicalJSON. `summary` and
+ * `replay` are appended after `exportedAt`, only when truthy.
+ * 证据根入签字节（/3 /4 /6 /7）：固定键序，不是 canonicalJSON。`summary` 与 `replay` 仅在真值时
+ * 追加在 `exportedAt` 之后。
+ */
+export function evidenceRootSignedBytes(ev) {
+  const fmt = ev.format ?? '';
+  const isV4 = ['keelbase-audit-evidence/4', 'keelbase-audit-evidence/6', 'keelbase-audit-evidence/7'].includes(fmt);
+  const isV6 = ['keelbase-audit-evidence/6', 'keelbase-audit-evidence/7'].includes(fmt);
+  const isV7 = fmt === 'keelbase-audit-evidence/7';
+  const obj = {
+    action: ev.action,
+    authorization: ev.authorization ?? null,
+    decision: ev.decision,
+    effect: ev.effect,
+    chains: ev.chains,
+    root: ev.root,
+  };
+  if (isV4) obj.coverage = ev.coverage;
+  if (isV6) obj.targetStatusReadings = ev.targetStatusReadings;
+  if (isV7) obj.revokeState = ev.revokeState;
+  obj.exportedAt = ev.exportedAt;
+  if (ev.summary) obj.summary = ev.summary;
+  if (ev.replay) obj.replay = ev.replay;
+  return JSON.stringify(obj);
+}
+
+/** root.digest = sha256(JSON.stringify(anchors)) — not canonicalJSON. / root.digest，不是 canonicalJSON。 */
+export function evidenceRootDigest(anchors) {
+  return createHash('sha256').update(JSON.stringify(anchors)).digest('hex');
+}
+
+/** side-effect anchor = sha256(JSON.stringify(effect)) — not canonicalJSON. / 副作用锚，不是 canonicalJSON。 */
+export function sideEffectAnchor(effect) {
+  return createHash('sha256').update(JSON.stringify(effect)).digest('hex');
 }
 
 /** 链校验：沿 id 升序，prevHash 连续 + hash 匹配任一候选 key。返回 {valid, checked, brokenIndex}。 */

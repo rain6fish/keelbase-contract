@@ -5,6 +5,50 @@
 
 ---
 
+## v1.27.0 — 2026-12-11
+
+**MINOR — a conformance vector for the evidence signed bytes.**
+
+**What changed**
+
+`evidence-signature-v1-vector.json` pins four frozen byte constructions that the prose had
+described as `canonicalJSON` but that the exporter has always produced with a fixed-key-order
+`JSON.stringify`: the package signed bytes (`/1` `/2` `/5` `/8`), the evidence-root signed bytes
+(`/3` `/4` `/6` `/7`, including the conditional `coverage` / `targetStatusReadings` /
+`revokeState` sections and `summary` / `replay` appended after `exportedAt`), `root.digest =
+sha256(JSON.stringify(anchors))`, and the side-effect anchor
+`sha256(JSON.stringify(effect))`. The vector has six cases; each carries the exact
+`canonicalBytes` plus `hmac`, or the expected `sha256`, and a `keyOrders` map for readers whose
+JSON parser does not preserve object order. `runner/lib/protocol-algorithms.mjs` gains the
+reference functions and `verify-protocol-conformance.mjs` checks the vector; the runner is
+repository furniture, not version-line content. No published vector or schema is rewritten.
+
+**Why**
+
+A third-party implementation following the prose computed a different HMAC for every package
+signature (an independent recheck measured `d838af31…` from the prose-shaped canonical against the exported
+`0ba55190…`). The bytes are frozen — changing them would invalidate every stored signature — so
+the vector records them instead of changing them.
+
+**变更内容**
+
+`evidence-signature-v1-vector.json` 钉住四条冻结的字节构造；散文曾把它们称作 `canonicalJSON`，而
+导出器一直用固定键序的 `JSON.stringify` 产出：证据包入签字节（`/1` `/2` `/5` `/8`）、证据根入签
+字节（`/3` `/4` `/6` `/7`，含条件插入的 `coverage` / `targetStatusReadings` / `revokeState`，以及
+追加在 `exportedAt` 之后的 `summary` / `replay`）、`root.digest = sha256(JSON.stringify(anchors))`、
+副作用锚 `sha256(JSON.stringify(effect))`。语料共六例；每例给出精确的 `canonicalBytes` 与 `hmac`，
+或期望的 `sha256`，并附 `keyOrders` 供不保留对象顺序的 JSON 读取器重建。`runner/lib/protocol-algorithms.mjs`
+新增参考函数，`verify-protocol-conformance.mjs` 检查该语料；runner 属仓库家具，不占版本线。没有
+重写任何已发布向量或 schema。
+
+**为什么**
+
+只按散文实现的第三方，会为每个整包签名算出不同的 HMAC（独立复核实测：散文式 canonical 得
+`d838af31…`，导出字节为 `0ba55190…`）。字节已冻结 —— 改字节会让所有已存签名失效 —— 故语料只记录
+正在使用的字节，不改它们。
+
+---
+
 ## v1.26.0 — 2026-12-08
 
 **MINOR — `audit-action-report` moves to v3 with release decisions counted by reading kind.**

@@ -11,6 +11,7 @@
  *   2. delegation token (§3): JWT HS256 signing + independent verification (aud / iss / exp / sub prefix).
  *   3. tool risk tiering (§4): resolveRiskLevel derivation + RISK_STRATEGY + requiresConfirmation.
  *   4. governance binding (§4.3/§4.4): strategy → gate-outcome semantics + the authorization deny vocabulary.
+ *   5. evidence signed bytes: package/root fixed-key-order serialization, root digest, side-effect anchor.
  *
  * The algorithms are this repository's single source (`runner/lib/protocol-algorithms.mjs`) — the same
  * source the vector generator over in the runtime repository imports. A vector edited by hand is caught
@@ -29,6 +30,7 @@
  *   2. 委托 token（§3）：JWT HS256 签发 + 独立验签（aud 限定 / iss / exp / sub 前缀）。
  *   3. 工具风险分级（§4）：resolveRiskLevel 派生 + RISK_STRATEGY + requiresConfirmation。
  *   4. 治理绑定（§4.3/§4.4）：策略→放行决策语义 + 授权拒绝依据词表。
+ *   5. 证据入签字节：证据包/证据根固定键序序列化、root 摘要、副作用锚。
  *
  * 算法来自本仓的单源（`runner/lib/protocol-algorithms.mjs`）—— 与 runtime 仓那个语料生成器
  * import 的是同一份。手改语料由那边的生成器 `--check` 门禁拦；用例的期望值不再跟随算法，由这里拦。
@@ -39,6 +41,7 @@
  * 输出：reports/protocol-conformance-<ts>.json + .md（机器可读，已 gitignore）
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { createHmac } from 'node:crypto';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -51,6 +54,10 @@ import {
   RISK_STRATEGY,
   resolveRiskLevel,
   needsConfirmation,
+  evidencePackageSignedBytes,
+  evidenceRootSignedBytes,
+  evidenceRootDigest,
+  sideEffectAnchor,
 } from './lib/protocol-algorithms.mjs';
 import { mdCell } from './lib/md-table.mjs';
 
@@ -128,6 +135,54 @@ for (const c of hashVectors.cases) {
     }
     default:
       bad(c.name, `未知 kind：${c.kind}`);
+  }
+}
+
+/* ═══════════ 证据包 / 证据根入签字节——固定键序，不是 canonicalJSON ═══════════ */
+
+console.log('\n─ 证据包 / 证据根入签字节 ─');
+
+const sigVectors = SPECS('evidence-signature-v1-vector.json');
+const { packageKey, rootKey } = sigVectors.keyMaterial;
+// keyOrders is the order a non-order-preserving JSON reader must reconstruct; keep it honest.
+// keyOrders 是非保序 JSON 读取器要重建的键序；这里核它与输入实际顺序一致。
+const keysAt = (root, path) => {
+  let cur = root;
+  for (const seg of path.split('.')) {
+    const m = seg.match(/^([A-Za-z0-9_]+)((?:\[\d+\])*)$/);
+    if (!m || cur == null) return null;
+    cur = cur[m[1]];
+    for (const idx of m[2].matchAll(/\[(\d+)\]/g)) cur = cur?.[Number(idx[1])];
+  }
+  return cur && typeof cur === 'object' && !Array.isArray(cur) ? Object.keys(cur) : null;
+};
+for (const c of sigVectors.cases) {
+  if (c.kind === 'package' || c.kind === 'root') {
+    const bytes = c.kind === 'package' ? evidencePackageSignedBytes(c.input) : evidenceRootSignedBytes(c.input);
+    const key = c.kind === 'package' ? packageKey : rootKey;
+    const gotHmac = createHmac('sha256', key).update(bytes).digest('hex');
+    bytes === c.canonicalBytes
+      ? ok(`${c.id} 入签字节`, `${bytes.length} bytes`)
+      : bad(`${c.id} 入签字节`, `期望 ${c.canonicalBytes}，实得 ${bytes}`);
+    gotHmac === c.hmac
+      ? ok(`${c.id} HMAC`, gotHmac.slice(0, 16) + '…')
+      : bad(`${c.id} HMAC`, `期望 ${c.hmac}，实得 ${gotHmac}`);
+  } else if (c.kind === 'digest') {
+    const got = evidenceRootDigest(c.anchors);
+    got === c.sha256 ? ok(`${c.id} 摘要`, got.slice(0, 16) + '…') : bad(`${c.id} 摘要`, `期望 ${c.sha256}，实得 ${got}`);
+  } else if (c.kind === 'side-anchor') {
+    const got = sideEffectAnchor(c.effect);
+    got === c.sha256 ? ok(`${c.id} 摘要`, got.slice(0, 16) + '…') : bad(`${c.id} 摘要`, `期望 ${c.sha256}，实得 ${got}`);
+  } else {
+    bad(c.id, `未知 kind：${c.kind}`);
+  }
+  if (c.keyOrders) {
+    const mismatches = Object.entries(c.keyOrders).filter(
+      ([p, want]) => JSON.stringify(keysAt(c.input ?? c, p)) !== JSON.stringify(want)
+    );
+    mismatches.length === 0
+      ? ok(`${c.id} keyOrders 与输入一致`, `${Object.keys(c.keyOrders).length} 处`)
+      : bad(`${c.id} keyOrders 与输入一致`, mismatches.map(([p]) => p).join(', '));
   }
 }
 
@@ -362,7 +417,7 @@ const elapsed = Date.now() - startMs;
 const ts = new Date().toISOString().replace(/[:.]/g, '-');
 const report = {
   gate: 'AI Governance Protocol Conformance（协议合规认证套件，A1 · CE-1 语料驱动）',
-  protocol: 'ai-governance-protocol（审计链 / 委托 token / 工具风险分级）',
+  protocol: 'ai-governance-protocol（审计链 / 委托 token / 工具风险分级 / 证据入签字节）',
   vectors: {
     canonical: canonicalVectors.vectorVersion,
     auditHash: hashVectors.vectorVersion,
@@ -371,6 +426,7 @@ const report = {
     governanceBinding: bindingVectors.vectorVersion,
     auditLogOutcome: outcomeVectors.vectorVersion,
     auditPayloadActions: auditPayloadActionVectors.vectorVersion,
+    evidenceSignature: sigVectors.vectorVersion,
   },
   date: ts,
   pass: passCount,
@@ -394,7 +450,7 @@ const base = resolve(__dirname, `../reports/protocol-conformance-${ts}`);
 writeFileSync(`${base}.json`, JSON.stringify(report, null, 2));
 const md = [
   `# AI Governance Protocol Conformance（${ts}）`, '',
-  `- ${passCount}/${results.length} 通过 ｜ 总耗时 ${Math.round(elapsed / 1000)}s ｜ 协议：审计链 / 委托 token / 工具风险分级（语料驱动，本仓根目录）`, '',
+  `- ${passCount}/${results.length} 通过 ｜ 总耗时 ${Math.round(elapsed / 1000)}s ｜ 协议：审计链 / 委托 token / 工具风险分级 / 证据入签字节（语料驱动，本仓根目录）`, '',
   '| # | 断言 | 结果 | 详情 |', '|---|------|------|------|',
   ...results.map((r, i) => `| ${i + 1} | ${mdCell(r.name)} | ${r.pass ? '✅' : '❌'} | ${mdCell(r.detail)} |`), '',
 ].join('\n');
