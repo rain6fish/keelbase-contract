@@ -23,6 +23,17 @@ npm ci
 npm run check          # the offline checks: registry samples × schema, the vectors × the algorithms, then registry path resolution (report-only)
 ```
 
+**Evidence-signature fixtures are byte fixtures, not schema samples.** The cases in
+`evidence-signature-v1-vector.json` pin the signed bytes, not a valid package shape: the `/8`
+`releaseReadings` entry is minimal, and the root case omits `generator` / `signature`. Validate
+package shapes against `schemas/v8`, not against this vector. Its `keyMaterial` keys are test-only
+and must never be used in production.
+
+**证据签名夹具是字节夹具，不是 schema 样例。** `evidence-signature-v1-vector.json` 的用例钉的是
+入签字节，不是合法包形状：`/8` 的 `releaseReadings` 条目是最小夹具，根用例也省略了 `generator` /
+`signature`。包形状请按 `schemas/v8` 校验，不要拿这份向量当样例。它的 `keyMaterial` 密钥仅用于
+测试，绝不可用于生产。
+
 ## The runtime repository consumes these; it does not keep a copy
 
 The runtime repository's build and CI take these **from here**, through the submodule, at the commit it

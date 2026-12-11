@@ -186,6 +186,23 @@ for (const c of sigVectors.cases) {
   }
 }
 
+// The digest is over the sorted anchors, not the order they arrived in. Reverse the vector's
+// anchors, sort them by kind:rowId, and check the result equals the vector's sha256. This pins the
+// comparator the exporter uses (audit-evidence.service.ts) without rewriting the published vector.
+// 摘要覆盖排序后的 anchors，不是输入顺序。把 vector 的 anchors 逆序后按 kind:rowId 排序，结果应等于
+// vector 的 sha256。这样钉住导出器用的比较器（audit-evidence.service.ts），不改写已发布向量。
+const digestCase = sigVectors.cases.find((c) => c.id === 'root-digest-stringify');
+if (digestCase) {
+  const unsorted = [...digestCase.anchors].reverse();
+  const sorted = [...unsorted].sort((a, b) => `${a.kind}:${a.rowId}`.localeCompare(`${b.kind}:${b.rowId}`));
+  const got = evidenceRootDigest(sorted);
+  got === digestCase.sha256
+    ? ok('root-digest-stringify 乱序输入按 kind:rowId 排序后一致', 'reverse → sort')
+    : bad('root-digest-stringify 乱序输入按 kind:rowId 排序后一致', `期望 ${digestCase.sha256}，实得 ${got}`);
+} else {
+  bad('root-digest-stringify 乱序输入按 kind:rowId 排序后一致', 'vector 缺少 digest 用例');
+}
+
 /* ═══════════ 委托 token（协议 §3）——claims 模板 + verifier 设置 ═══════════ */
 
 console.log('\n─ 委托 token（协议 §3）─');
