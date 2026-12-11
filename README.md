@@ -110,7 +110,9 @@ Docker）· 想让存量 Java 系统具备 AI 能力：
 ├── audit-hash-v1-vector.json         # §2 hash / legacy 派生 / 链校验 / 篡改反例
 ├── evidence-signature-v1-vector.json # 证据包/证据根入签字节：固定键序（非 canonicalJSON）、root 摘要、副作用锚
 ├── ai-audit-log-outcome-v1-vector.json # AI 审计行 outcome 词表（结构化结果码）
-├── ai-audit-log-outcome-v2-vector.json # 同上 + `not_executed`（没发生：确认窗口到期、无人裁决），当前
+├── ai-audit-log-outcome-v2-vector.json # 同上 + `not_executed`（没发生：确认窗口到期、无人裁决）
+├── ai-audit-log-outcome-v3-vector.json # 同上 + `effect_revoke` 加 `failed`（撤销尝试失败）
+├── ai-audit-log-outcome-v4-vector.json # 同上 + 终局 `unknown`（远端/歧义写结果未知：既不当成功、也不当可重试的失败），当前
 ├── audit-payload-actions-v1-vector.json # audit-payload 动作闭集：v5 新增 `claim_settle`，v4 拒绝它
 ├── delegation-token-v1-vector.json   # §3 委托 token（相对时间构造 → 确定性、无时间戳）
 ├── risk-level-v1-vector.json         # §4 风险分级派生 + RISK_STRATEGY 表
@@ -129,6 +131,10 @@ Docker）· 想让存量 Java 系统具备 AI 能力：
 
 > ⚠ **`schemas/` 的目录名本身是契约的一部分**：`wire-schema-registry.json` 的 `schemasDir` 指向它。改名即改契约内容。
 > 版本现状**以 registry 为准**（写在别处易腐）：查权威版本用 `wire-schema-registry.json` 的 `objects[].version`。
+>
+> **`ai-audit-log-outcome` 向量是结局词表的权威**：词表变更以新文件并列发布（v1–v3 不重写），对应的
+> `ai-audit-log-row` schema 同步升版本（v9 加了 `unknown`）；`runner/` 会互核最新向量与当前 schema 的
+> `outcome` enum，二者不一致即红。
 
 ## 版本与演进 / Versioning
 

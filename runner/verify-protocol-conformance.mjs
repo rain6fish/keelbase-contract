@@ -295,19 +295,23 @@ console.log('\n─ 审计行结果码词表（ai-audit-log-row，C-3）─');
  * change ships as a new file beside the old, and every published vector is checked here rather than
  * only the newest. v1 pins the v5 shape; v2 pins the same vocabulary plus `not_executed` (a
  * `tool_call` whose confirmation window closed with no decision — nothing ran, which `failed` never
- * said).
+ * said); v3 adds `failed` on `effect_revoke`; v4 adds the terminal `unknown` — a remote or ambiguous
+ * write that failed after it was dispatched, so neither a landed nor a non-landed write can be ruled
+ * out.
  *
  * 契约发布过的每一份结果码向量，从旧到新。
  *
  * 向量是**已发布文件**，加性规则不许重写它 —— 故词表变更以新文件并列发布；这里检的是**每一份**
  * 已发布向量，而不只是最新的那份。v1 钉 v5 形态；v2 在同一份词表上加 `not_executed`（确认窗口到期、
- * 无人裁决的 `tool_call` —— 一次都没跑，而 `failed` 从来不是这个意思）。v3 在 `effect_revoke` 上加
- * `failed` —— 一次撤销**尝试失败**要能在链上点名；`revoked` 仍只表示真的撤销了。
+ * 无人裁决的 `tool_call` —— 一次都没跑，而 `failed` 从来不是这个意思）；v3 在 `effect_revoke` 上加
+ * `failed` —— 一次撤销**尝试失败**要能在链上点名；`revoked` 仍只表示真的撤销了。v4 加终局 `unknown`
+ * —— 远端/歧义写在**调用之后**失败，写没落地无法证明，既不当成功、也不当可安全重试的失败。
  */
 const OUTCOME_VECTOR_FILES = [
   'ai-audit-log-outcome-v1-vector.json',
   'ai-audit-log-outcome-v2-vector.json',
   'ai-audit-log-outcome-v3-vector.json',
+  'ai-audit-log-outcome-v4-vector.json',
 ];
 
 for (const outcomeVectorFile of OUTCOME_VECTOR_FILES) {
@@ -345,6 +349,31 @@ for (const outcomeVectorFile of OUTCOME_VECTOR_FILES) {
 
 /** The newest published vocabulary — what a fresh consumer should read. */
 const outcomeVectors = SPECS(OUTCOME_VECTOR_FILES[OUTCOME_VECTOR_FILES.length - 1]);
+
+/**
+ * The newest vector is the vocabulary a fresh consumer should read, and the current schema's
+ * `outcome` enum must admit exactly that set. One question is answered by two published files, so
+ * they are checked against each other rather than each on its own.
+ *
+ * 最新向量是新消费方该读的词表；当前 schema 的 `outcome` enum 必须恰好容纳同一组值。同一个问题由
+ * 两份已发布文件回答，故这里让它们互核，而不是各检各的。
+ */
+{
+  const registry = SPECS('wire-schema-registry.json');
+  const rowEntry = registry.objects.find((o) => o.id === 'ai-audit-log-row');
+  const rowSchema = SPECS(`schemas/${rowEntry.version}/${rowEntry.schema.split('/').pop()}`);
+  const schemaValues = (rowSchema.properties?.outcome?.enum ?? []).filter((v) => v !== null).sort();
+  const vectorValues = Object.keys(outcomeVectors.outcomes).sort();
+  JSON.stringify(schemaValues) === JSON.stringify(vectorValues)
+    ? ok(
+        `[${outcomeVectors.vectorVersion}] 词表与 ${rowEntry.version} schema 的 outcome enum 一致`,
+        `${schemaValues.length} 值`,
+      )
+    : bad(
+        `[${outcomeVectors.vectorVersion}] 词表与 ${rowEntry.version} schema 的 outcome enum 一致`,
+        `schema=${schemaValues} · vector=${vectorValues}`,
+      );
+}
 
 /* ═══════════ `releaseLookups` 的线上形状（ai-audit-log-row v8，F-85b） ═══════════ */
 

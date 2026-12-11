@@ -5,6 +5,63 @@
 
 ---
 
+## v1.28.0 — 2026-12-11
+
+**MINOR — the outcome vocabulary learns "the result is unknown".**
+
+**What changed**
+
+`ai-audit-log-row` moves to **v9**, side by side with its frozen predecessors. Its `outcome` enum
+gains one value, `unknown`, for a `tool_call` whose remote or ambiguous write failed after the request
+was dispatched: the row can prove neither that the write landed nor that it did not. `schemas/v1/`
+through `schemas/v8/`, and everything `v1.27.0` published, stay exactly where they are.
+
+A new vector, `ai-audit-log-outcome-v4-vector.json`, pins the extended vocabulary: `unknown` joins
+`outcomes` and `legalByAction.tool_call`, with its own definition, one positive case and three
+negative cases (`tool_confirmation`, `effect_revoke`, a non-tool row). **v1–v3 are untouched** — a
+published vector is not rewritten, so all four live side by side and `runner/` now checks every one
+of them, plus that the newest vector's vocabulary equals the current schema's `outcome` enum. The
+registry entry for `ai-audit-log-row` moves to v9 and lists a v9 sample of that shape.
+
+**Why**
+
+A remote write that fails after dispatch is genuinely ambiguous. Writing `executed` claims a success
+the producer cannot prove; writing `failed` invites a retry that may write a second time. The Java
+runtime's level-3 outbox work already records this case as `unknown`, and a consumer validating
+against outcome v3 rejects that row as outside the vocabulary. The contract had no word for the
+honest answer, so it gets one.
+
+**Impact on consumers.** Rows stay valid under v8 apart from the one new value, so a consumer that
+never meets an ambiguous remote write needs no change. KeelBase4J raises its pin to v1.28.0, re-vendors
+the vectors and accepts `unknown`; KeelBase advances its submodule pin. Publishing this version
+requires its annotated tag, which is not created here.
+
+**MINOR —— 结局词表学会「结果未知」。**
+
+**改了什么**
+
+`ai-audit-log-row` 升到 **v9**，与冻结的前几版并列。`outcome` 的 enum 加一个值 `unknown`，用于远端 /
+歧义写在**请求发出之后**失败的 `tool_call`：这一行既不能证明写落了地、也不能证明没落地。
+`schemas/v1/` 到 `schemas/v8/`、以及 `v1.27.0` 发布的一切，仍在原处、一字不改。
+
+新增向量 `ai-audit-log-outcome-v4-vector.json` 钉住扩展后的词表：`unknown` 进入 `outcomes` 与
+`legalByAction.tool_call`，带自己的定义、一条正例与三条反例（`tool_confirmation`、`effect_revoke`、
+非工具行）。**v1–v3 逐字未动** —— 已发布的向量不重写，故四份并列、`runner/` 现在每一份都检，并另核
+「最新向量词表 = 当前 schema 的 `outcome` enum」。registry 里 `ai-audit-log-row` 的条目随升 v9，并登记
+一份该形态的 v9 样例。
+
+**为什么**
+
+请求发出之后才失败的远端写，本身就是歧义的。写 `executed` 等于替一次无法证明的成功背书；写 `failed`
+则会招来一次可能重复写入的重试。Java 运行时第 3 档的 outbox 工作已经把这种情况记成 `unknown`，而按
+outcome v3 校验的消费方会把该行判为词表之外。契约此前没有词能如实回答，故补上一个。
+
+**对消费方的影响。** 除这一个新值外，行在 v8 下仍合法，故从不会遇到「结果未知」的消费方无需改动。
+KeelBase4J 把 pin 升到 v1.28.0、重新 vendor 向量并接受 `unknown`；KeelBase 前进它的 submodule pin。
+发布这一版需要它的 annotated tag —— 这里不建。
+
+---
+
 ## v1.27.0 — 2026-12-11
 
 **MINOR — a conformance vector for the evidence signed bytes.**
