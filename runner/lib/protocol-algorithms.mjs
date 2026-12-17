@@ -37,10 +37,11 @@ export function chainHash(key, prevHash, payload) {
 }
 
 /**
- * Evidence-package signed bytes (/1 /2 /5 /8): plain JSON.stringify over a fixed key order, not
- * canonicalJSON. The order is frozen; sorting it would change every stored signature.
- * 证据包入签字节（/1 /2 /5 /8）：固定键序的普通 JSON.stringify，不是 canonicalJSON。顺序已冻结；
- * 排序会改变所有已存签名。
+ * Evidence-package signed bytes (/1 /2 /5 /8 /9): plain JSON.stringify over a fixed key order, not
+ * canonicalJSON. The order is frozen; sorting it would change every stored signature. `/9` appends
+ * `rowRoles` after `releaseReadings`; `/8` and earlier carry no such key.
+ * 证据包入签字节（/1 /2 /5 /8 /9）：固定键序的普通 JSON.stringify，不是 canonicalJSON。顺序已冻结；
+ * 排序会改变所有已存签名。`/9` 在 `releaseReadings` 之后追加 `rowRoles`；`/8` 及更早没有这个键。
  */
 export function evidencePackageSignedBytes(pkg) {
   const report = pkg.report ?? {};
@@ -51,9 +52,14 @@ export function evidencePackageSignedBytes(pkg) {
   };
   if (pkg.format !== 'keelbase-audit-evidence/1') obj.compliance = pkg.compliance;
   obj.chain = pkg.chain;
-  if (pkg.format === 'keelbase-audit-evidence/5' || pkg.format === 'keelbase-audit-evidence/8') {
+  if (
+    pkg.format === 'keelbase-audit-evidence/5' ||
+    pkg.format === 'keelbase-audit-evidence/8' ||
+    pkg.format === 'keelbase-audit-evidence/9'
+  ) {
     obj.releaseReadings = pkg.releaseReadings;
   }
+  if (pkg.format === 'keelbase-audit-evidence/9') obj.rowRoles = pkg.rowRoles;
   obj.exportedAt = pkg.exportedAt;
   return JSON.stringify(obj);
 }

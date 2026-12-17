@@ -5,6 +5,62 @@
 
 ---
 
+## v1.29.0 — 2026-12-17
+
+**MINOR — the evidence package learns to attest the four roles of a row.**
+
+**What changed**
+
+`evidence-package` moves to **v9**. The new `keelbase-audit-evidence/9` branch is the `/8` shape
+plus a **required, signed** top-level `rowRoles` section: one entry per row in `chain`, carrying
+that row's own recorded role columns — `triggerUserId`, `approverUserId`, `executorKind`
+(`person` / `agent` / `service` / `scheduler`) — exactly as stored. A role the deployment did not
+record is `null`; rows written before the columns existed stay `null` and are never backfilled. It
+is a copy of the off-chain columns, not a re-derivation, so flipping a role breaks the signature.
+`/1`–`/8` and every sample published before this version are untouched and remain valid.
+
+The reference function `evidencePackageSignedBytes` gains `/9` (and `rowRoles` at its frozen
+position, after `releaseReadings`). The registry lists the v9 sample and the v9 schema beside its
+frozen predecessors.
+
+**Why**
+
+An auditor holding the package should not have to re-derive who triggered, who approved and what
+executed from prose: today the approver of an execution row exists only inside an `errorMessage`
+note and the executor kind only as a computation over `source` and `agentId`. Stating them as signed
+facts — while saying `null` where the deployment recorded nothing — is the same divide the release
+readings make between «no reading» and «not carried». The columns stay off-chain and out of
+`buildPayload`, so no chain hash changes.
+
+**Impact on consumers.** A consumer validating against v8 rejects a `/9` package
+(`oneOf` with a const format), so consumers must follow the version. Producers that never emit
+`rowRoles` keep producing `/8` packages that verify byte for byte.
+
+**MINOR —— 证据包学会为一行的四个角色背书。**
+
+**改了什么**
+
+`evidence-package` 升到 **v9**。新的 `keelbase-audit-evidence/9` 分支是 `/8` 形状再加一个**必填、
+入签**的顶层 `rowRoles` 段：`chain` 中每行一条，原样携带该行自己记录的三个角色列 ——
+`triggerUserId`、`approverUserId`、`executorKind`（`person` / `agent` / `service` / `scheduler`）。
+部署没有记录的角色为 `null`；列存在之前写下的行保持 `null`，绝不回填。它是链外列的拷贝、不是重新
+推导，故角色被翻转即破签。`/1`–`/8` 与本版之前发布的每一份样例一字未动、仍合法。
+
+参考函数 `evidencePackageSignedBytes` 接纳 `/9`（`rowRoles` 落在冻结的位置，即 `releaseReadings`
+之后）。registry 在冻结的前几版旁登记 v9 的 schema 与样例。
+
+**为什么**
+
+拿着包的人不该再从散文里反推「谁触发、谁批准、谁执行」：今天一条执行行的批准人只活在一句
+`errorMessage` 注记里，执行方也只是对 `source` 与 `agentId` 的一次计算。把它们陈述为入签事实 ——
+同时在部署什么都没记的地方说 `null` —— 正是读数段在「没有读数」与「格式没带」之间划的那条界线。
+三列仍是链外的、仍不进 `buildPayload`，故没有任何链 hash 改变。
+
+**对消费方的影响。** 按 v8 校验的消费者会拒掉 `/9` 包（`oneOf` 里 format 是 const），故消费方须跟上
+版本；从不产出 `rowRoles` 的生产者继续产出逐字节可验的 `/8` 包。
+
+---
+
 ## v1.28.0 — 2026-12-11
 
 **MINOR — the outcome vocabulary learns "the result is unknown".**
