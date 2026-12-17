@@ -42,6 +42,12 @@
         "schemas/v3/samples/sse-event-tool-start.json",
         "schemas/v3/samples/sse-event-tool-start-null-summary.json",
         "schemas/v3/samples/sse-event-tool-end.json"
+      ],
+      "negativeSamples": [
+        {
+          "path": "schemas/v2/samples/sse-event-tool-start.json",
+          "validUnder": "sse-event-v2.schema.json"
+        }
       ]
     },
     {
