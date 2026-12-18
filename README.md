@@ -162,6 +162,16 @@ Docker）· 想让存量 Java 系统具备 AI 能力：
 这条界线不是形式主义：若每一处文档改动都要占一个版本号，消费方就得为一份 `CONTRIBUTING` 前进一次
 pin——版本线会被家具撑满，真正该被注意的契约变更反而淹没。
 
+### 协议版本身份 / Protocol version identity
+
+- The authoritative identity is the **`vX.Y.Z` line**: the top `CHANGELOG.md` entry plus the annotated tag on `main`. `package.json`'s `keelbaseProtocolVersion` mirrors it for tooling.
+- **`package.json.version` is packaging-only**, not the protocol version. A consumer answers for the protocol version, not the package version.
+- `npm run check:protocol-identity` asserts top CHANGELOG == `keelbaseProtocolVersion` == latest release tag. With no tag yet it warns (release candidate); it fails when the field is behind the latest tag or disagrees with the top entry.
+
+- **权威身份是 `vX.Y.Z` 版本线**：`CHANGELOG.md` 顶条 + `main` 上的 annotated tag；`package.json` 的 `keelbaseProtocolVersion` 是它的机器可读镜像。
+- **`package.json.version` 只是打包版本**，不是协议版本；消费方应答的是协议版本，不是打包版本。
+- `npm run check:protocol-identity` 断言「CHANGELOG 顶条 == `keelbaseProtocolVersion` == 最新发布 tag」。尚无对应 tag 时只告警（发布候选）；字段落后于最新 tag 或与顶条不一致时失败。
+
 ### 例外：**非规范性内容**的更正（PATCH 允许改文件）
 
 **判据一句话**：**「第三方按同一份语料复现，结果会不会变？」**
