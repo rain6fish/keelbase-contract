@@ -127,6 +127,7 @@ Docker）· 想让存量 Java 系统具备 AI 能力：
 ├── delegation-token-v1-vector.json   # §3 委托 token（相对时间构造 → 确定性、无时间戳）
 ├── risk-level-v1-vector.json         # §4 风险分级派生 + RISK_STRATEGY 表
 ├── governance-binding-v1-vector.json # §4.3/§4.4 策略→放行决策绑定 + deny 依据词表
+├── version-normalize-v1-vector.json  # Version normalization: display string vs machine value / 版本归一：展示串 vs 机器比较值（见「规则细节」）
 ├── failure-semantics-v1-vector.json  # 失败语义 wire 级绑定：失败词汇 → 承载 schema → 语料 FP
 ├── failure-semantics-v2-vector.json  # 失败语义 v2（当前）
 ├── confirmation-lifecycle-v1-vector.json   # 确认生命周期 v1（冻结留档）
@@ -208,6 +209,8 @@ pin——版本线会被家具撑满，真正该被注意的契约变更反而�
 - **wire Schema = 固化当前形状**（人工策展快照，非自动派生）。**新增独立 wire 对象** → 加 `schemas/v1/` + registry 条目；**既有对象形状变更** → 先加 `schemas/vN/` 并更新 registry，再改实现。
 - **`$id` 取值规则**：**有跨文件相对 `$ref` 的 schema 必须用裸名**（带 `v<N>/` 前缀会把相对引用解析到不存在的目录下）；无跨文件 `$ref` 的才可用 `v<N>/` 前缀。
 - 来源锚见各 schema 的 `description` 与 registry 的 `source`（抽取时点行号，权威以实现源码为准）。
+- **Contract version strings: display form vs machine value.** A value may carry the `v` prefix where a human reads it — tag names, changelog headings, README tables, vendored documentation. A value a program compares against another value is a machine value: normalize **both** sides first (trim surrounding whitespace, drop exactly one leading `v`/`V`), then compare, and only when the normalized result is exactly `X.Y.Z`. Anything else (`vv1.29.0`, `1.29`, `1.29.0-rc1`, empty) is malformed and must fail closed — never compare it as equal, never as merely different. `version-normalize-v1-vector.json` pins input → normalized → valid; `runner/lib/protocol-algorithms.mjs` is the single source, and `npm run check` runs the vector.
+- **契约版本串：展示值 vs 机器比较值。** 人读的位置（tag 名、CHANGELOG 标题、README 矩阵、vendored 文档）可以带 `v`。程序要拿去与另一个值比较的，是机器值：**两侧**先归一（去两侧空白、去掉恰好一个前导 `v`/`V`）再比，且只有归一结果恰为 `X.Y.Z` 才允许比较。其它（`vv1.29.0`、`1.29`、`1.29.0-rc1`、空）都是畸形，必须 fail-closed —— 绝不当相等，也绝不当「只是不同」。`version-normalize-v1-vector.json` 钉住 输入 → 归一值 → 是否合法；`runner/lib/protocol-algorithms.mjs` 是单源，`npm run check` 会跑这份向量。
 
 ## 第三方自认证 / Third-party self-cert
 

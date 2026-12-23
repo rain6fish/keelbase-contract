@@ -182,3 +182,28 @@ export const DENY_CHECKS = [
   'admin_only',
   'agent_read_only',
 ];
+
+/**
+ * Normalize a contract version before any machine comparison: trim surrounding whitespace, then
+ * drop exactly one leading `v` or `V`. The tag name and a bare field such as
+ * `keelbaseProtocolVersion` name the same contract, so neither side may be compared raw.
+ *
+ * 机器比较前归一契约版本：去掉两侧空白，再去掉恰好一个前导 `v` 或 `V`。tag 名与裸字段
+ * （如 `keelbaseProtocolVersion`）说的是同一版契约，两侧都不能拿原文直接比。
+ */
+export function normalizeContractVersion(value) {
+  return String(value ?? '')
+    .trim()
+    .replace(/^[vV]/, '');
+}
+
+/**
+ * A normalized value is a legal contract version only when it is exactly `X.Y.Z` digits. Anything
+ * else (`vv1.29.0` → `v1.29.0`, `1.29`, `1.29.0-rc1`, empty) must fail closed rather than compare.
+ *
+ * 归一后的值只有恰为 `X.Y.Z` 数字时才是合法契约版本。其它（`vv1.29.0` → `v1.29.0`、`1.29`、
+ * `1.29.0-rc1`、空）必须 fail-closed，而不是拿去比较。
+ */
+export function isContractVersion(value) {
+  return /^[0-9]+\.[0-9]+\.[0-9]+$/.test(value);
+}

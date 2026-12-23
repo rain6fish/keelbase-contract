@@ -54,6 +54,8 @@ import {
   RISK_STRATEGY,
   resolveRiskLevel,
   needsConfirmation,
+  normalizeContractVersion,
+  isContractVersion,
   evidencePackageSignedBytes,
   evidenceRootSignedBytes,
   evidenceRootDigest,
@@ -456,6 +458,19 @@ const auditPayloadActionVectors = SPECS('audit-payload-actions-v1-vector.json');
     : bad(`${tag}claim_settle 只存在于 v5`, `v5=${v5Actions.includes('claim_settle')} · v4=${v4Actions.includes('claim_settle')}`);
 }
 
+/* ═══════════ 契约版本串归一（展示串 vs 机器比较值） ═══════════ */
+
+console.log('\n─ 契约版本串归一（展示串 vs 机器比较值）─');
+
+const versionVectors = SPECS('version-normalize-v1-vector.json');
+for (const c of versionVectors.cases) {
+  const normalized = normalizeContractVersion(c.in);
+  const valid = isContractVersion(normalized);
+  normalized === c.expect.normalized && valid === c.expect.valid
+    ? ok(c.name, `${JSON.stringify(normalized)} · ${valid ? 'legal' : 'malformed'}`)
+    : bad(c.name, `期望 ${JSON.stringify(c.expect)}，实得 ${JSON.stringify({ normalized, valid })}`);
+}
+
 /* ═══════════ 报告 ═══════════ */
 
 const passCount = results.filter((r) => r.pass).length;
@@ -473,6 +488,7 @@ const report = {
     auditLogOutcome: outcomeVectors.vectorVersion,
     auditPayloadActions: auditPayloadActionVectors.vectorVersion,
     evidenceSignature: sigVectors.vectorVersion,
+    versionNormalize: versionVectors.vectorVersion,
   },
   date: ts,
   pass: passCount,

@@ -10,7 +10,7 @@ not a figure of speech.
 | Runner | What it checks |
 |---|---|
 | [`verify-full-profile.mjs`](verify-full-profile.mjs) | The Full profile's **offline half**: every registry sample validated against the schema its entry names, and every `negativeSamples` entry **rejected**. An entry **must** be `{path, validUnder}` (a bare path is refused); `validUnder` is checked first, so a fixture that drifted into an unrelated violation is reported rather than counted as a rejection. An unresolved schema counts as a failure, not a rejection |
-| [`verify-protocol-conformance.mjs`](verify-protocol-conformance.mjs) | Protocol conformance: canonical JSON, the audit hash chain, the delegation token, risk derivation, governance binding, the audit-row outcome vocabulary, the release-evidence column shape, the `audit-payload` action closure, and the evidence signed bytes (package/root fixed-key-order serialization, root digest, side-effect anchor) |
+| [`verify-protocol-conformance.mjs`](verify-protocol-conformance.mjs) | Protocol conformance: canonical JSON, the audit hash chain, the delegation token, risk derivation, governance binding, the audit-row outcome vocabulary, the release-evidence column shape, the `audit-payload` action closure, the contract-version normalization, and the evidence signed bytes (package/root fixed-key-order serialization, root digest, side-effect anchor) |
 | [`check-registry-paths.mjs`](check-registry-paths.mjs) | Registry path resolution, **strict** (`--strict` is what `package.json` runs; no allowlist): in v1 every `objects[].schema` must equal the `$id` of exactly one file under `schemas/<version>/`; in v2 it must resolve by path; and each v1 entry must land on the same file as its v2 twin. Three schemas carry an `$id` that differs from their file name — that is the field's meaning, not a typo (ADR-0007 §3 Q10) |
 | [`lib/protocol-algorithms.mjs`](lib/protocol-algorithms.mjs) | The deterministic single source `verify-protocol-conformance.mjs` checks against (Node's `crypto` only) |
 
@@ -87,7 +87,7 @@ is the thing this repository exists to prevent.
 | runner | 查什么 |
 |---|---|
 | [`verify-full-profile.mjs`](verify-full-profile.mjs) | Full 剖面的**离线半**：registry 每个对象的样本过它条目所指的 schema，且每条 `negativeSamples` **被拒**。条目**必须**是 `{path, validUnder}`（裸路径直接拒绝）；`validUnder` 先核，故漂移出无关违规的样例会被报出来、而不是算作一次拒绝。schema 未解析判为失败，不算「被拒」 |
-| [`verify-protocol-conformance.mjs`](verify-protocol-conformance.mjs) | 协议合规：canonical JSON · 审计哈希链 · 委托 token · 风险派生 · 治理绑定 · 审计行结果码词表 · 释放证据列形状 · `audit-payload` 动作闭集 · 证据入签字节（证据包/证据根固定键序、root 摘要、副作用锚） |
+| [`verify-protocol-conformance.mjs`](verify-protocol-conformance.mjs) | 协议合规：canonical JSON · 审计哈希链 · 委托 token · 风险派生 · 治理绑定 · 审计行结果码词表 · 释放证据列形状 · `audit-payload` 动作闭集 · 契约版本串归一 · 证据入签字节（证据包/证据根固定键序、root 摘要、副作用锚） |
 | [`check-registry-paths.mjs`](check-registry-paths.mjs) | registry 路径解析，**strict**（`package.json` 跑的就是 `--strict`，无 allowlist）：v1 每条 `objects[].schema` 须等于 `schemas/<version>/` 下恰好一个文件的 `$id`；v2 每条须按路径命中实存文件；且 v1 每条须与 v2 同 id 落在同一文件。有三个 schema 的 `$id` 与文件名不同 —— 那是字段语义、不是打字错误（ADR-0007 §3 Q10） |
 | [`lib/protocol-algorithms.mjs`](lib/protocol-algorithms.mjs) | `verify-protocol-conformance.mjs` 据以断言的确定性单源（只依赖 Node `crypto`） |
 
