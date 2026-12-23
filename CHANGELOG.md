@@ -5,6 +5,69 @@
 
 ---
 
+## v1.30.0 — 2026-12-23
+
+**MINOR — one normalization rule for the contract version string, pinned by a vector.**
+
+**What changed**
+
+`version-normalize-v1-vector.json` joins the corpus with nine cases: `v`-prefixed, bare,
+upper-case `V`, surrounding whitespace, double prefix, two-part, empty, a prerelease token and a
+suffix. Each case pins the normalized value **and** whether that value is legal, so a malformed
+input has an explicit expectation instead of an ambiguous one. The rule is: trim surrounding
+whitespace, drop exactly one leading `v`/`V`, then require exactly `X.Y.Z` digits; anything else
+fails closed — never compared as equal, never as merely different.
+
+`normalizeContractVersion` and `isContractVersion` in `runner/lib/protocol-algorithms.mjs` are the
+single source; `verify-protocol-conformance.mjs` runs the vector against them, and `npm run check`
+gates it. The README states which positions are display strings (tag names, changelog headings,
+README tables, vendored documentation) and which are machine values that must be normalized on both
+sides before comparison.
+
+`scripts/check-protocol-identity.mjs` joins `npm run check`: the top CHANGELOG entry,
+`package.json`'s `keelbaseProtocolVersion` and the latest release tag must agree after normalization.
+
+**Why**
+
+`v1.29.0` and `1.29.0` name the same version, but a literal comparison treats them as different, and
+so does each repository's hand-rolled variant. The first machine field stored bare (the protocol
+version) meeting the first machine value stored `v`-prefixed (a jar manifest) would turn a naming
+convention into a red gate. Pinning the rule in one vector gives every current and future comparator
+one source to test against, in any language, without rewriting a published byte.
+
+**Impact on consumers.** No schema, sample, wire registry or existing vector changes; nothing
+already published is rewritten. Consumers that replay the conformance corpus see no difference. A
+consumer tracking the version line advances its pin by one MINOR.
+
+**MINOR —— 契约版本串有一条归一规则，并用一份向量钉住。**
+
+**改了什么**
+
+`version-normalize-v1-vector.json` 进入语料，九条用例：带 `v`、裸值、大写 `V`、两侧空白、
+双前缀、两段式、空串、预发布词与后缀。每条同时钉住归一后的值**和**该值是否合法，畸形的输入因此
+有明确期望、不留歧义。规则是：去两侧空白、去掉恰好一个前导 `v`/`V`、再要求恰为 `X.Y.Z` 数字；
+其它一律 fail-closed —— 绝不当相等，也绝不当「只是不同」。
+
+`runner/lib/protocol-algorithms.mjs` 的 `normalizeContractVersion` 与 `isContractVersion` 是单源；
+`verify-protocol-conformance.mjs` 拿这份向量对它校验，`npm run check` 会跑。README 写明哪些位置是
+展示串（tag 名、CHANGELOG 标题、README 矩阵、vendored 文档），哪些是机器比较值、必须在两侧都归一
+之后再比。
+
+`scripts/check-protocol-identity.mjs` 并入 `npm run check`：CHANGELOG 顶条、`package.json` 的
+`keelbaseProtocolVersion` 与最新发布 tag，必须在归一之后一致。
+
+**为什么**
+
+`v1.29.0` 与 `1.29.0` 是同一个版本，字面比较却当成两个，各仓各自手写的变体也一样。第一个存成裸值
+的机器字段（协议版本）一旦遇上第一个存成 `v` 型的机器值（jar 清单），一条命名约定就会变成一道红闸。
+把规则钉在一份向量里，现有与将来的每个比较器都有了同一份可测的单源，与语言无关，且不改写任何已发布
+字节。
+
+**对消费方的影响。** 没有 schema、样例、wire registry 或既有向量改动，已发布的内容一个字节都不重写。
+只重放一致性语料的消费方看不出差别；跟踪版本线的消费方把 pin 前进一个 MINOR。
+
+---
+
 ## v1.29.0 — 2026-12-17
 
 **MINOR — the evidence package learns to attest the four roles of a row.**
