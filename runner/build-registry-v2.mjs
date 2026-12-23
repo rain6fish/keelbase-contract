@@ -5,17 +5,18 @@
  * Writes `wire-schema-registry-v2.json` — the same index, with one encoding for `objects[].schema`.
  *
  * `wire-schema-registry.json` writes that field two ways (both documented in
- * `check-registry-paths.mjs`), and two of its entries name a file that is not on disk at all:
+ * `check-registry-paths.mjs`):
  *
  *   rule A  a bare name, with the `version` field beside it      ⇒ schemas/<version>/<schema>
  *   rule B  the `vN/` segment written into `schema` as well      ⇒ schemas/<schema>
- *   broken  `sse-event` and `confirmation-request` carry a `-vN` suffix in the file name that the
- *           real file does not have
  *
- * v2 keeps **rule A everywhere** — the entry's `version` already says which version it is, so repeating
- * it inside the file name buys nothing and costs the reader a second rule. The two broken entries are
- * resolved to the files that actually exist, which is a correction of a typo and not a choice of
- * encoding; ADR-0007 §3 `Q10` settles both in one go.
+ * Three entries carry a value that is not a file name at all: in v1 the field held the schema's `$id`,
+ * and `sse-event`, `confirmation-request` and `my-confirmation-item` choose `$id`s with an `-vN`
+ * suffix their file names do not have (`-v3`, `-v4` and `-v3` respectively). That is the field's
+ * meaning, not a typo. v2 keeps **rule A everywhere** — the entry's `version` already says which
+ * version it is, so repeating it inside the file name buys nothing and costs the reader a second rule —
+ * and writes the path, so those three name the files that exist. ADR-0007 §3 `Q10` settles both halves
+ * in one go.
  *
  * **Additive**: v1 is not edited, and nothing consumes v2 yet — the migration is what
  * `MIGRATION-registry-v2.md` describes. The registry carries its own `registryVersion`, so this is not
@@ -31,16 +32,16 @@
  *
  * 写出 `wire-schema-registry-v2.json` —— 同一份索引，`objects[].schema` 只用一种编码。
  *
- * `wire-schema-registry.json` 把那个字段写成两种（两种都在 `check-registry-paths.mjs` 里记着），且其中两条
- * 指的**根本不是磁盘上的文件**：
+ * `wire-schema-registry.json` 把那个字段写成两种（两种都在 `check-registry-paths.mjs` 里记着）：
  *
  *   A 裸名，版本由旁边的 `version` 字段带                                   ⇒ schemas/<version>/<schema>
  *   B 连 `vN/` 段一起写进 `schema`                                        ⇒ schemas/<schema>
- *   坏 `sse-event` 与 `confirmation-request` 的文件名里带了个 `-vN` 后缀，而真文件没有
  *
- * v2 **一律取 A** —— 条目自己的 `version` 已经说了是哪个版本，再在文件名里重复一遍**买不到什么、却让读的人
- * 多背一条规则**。那两条坏的是**指到了不存在的文件名**，改回实存文件是**改错字、不是选编码**；ADR-0007 §3
- * 的 `Q10` 把两件一并定下。
+ * 另有三条的值根本不是文件名：v1 该字段装的是 schema 自己的 `$id`，而 `sse-event`、`confirmation-request`
+ * 与 `my-confirmation-item` 定的 `$id` 带一个文件名没有的 `-vN` 后缀（依次是 `-v3`、`-v4`、`-v3`）。
+ * 这是**字段语义**、不是打字错误。v2 **一律取 A**，并改写成路径，于是这三条指向**实存的文件** ——
+ * 条目自己的 `version` 已经说了是哪个版本，再在文件名里重复一遍**买不到什么、却让读的人多背一条规则**。
+ * ADR-0007 §3 的 `Q10` 把两半一并定下。
  *
  * **加性**：v1 一字不动，也还没有消费方用 v2 —— 迁移是 `MIGRATION-registry-v2.md` 说的事。registry 有它自己的
  * `registryVersion`，故这**不是**对契约版本线的改动。
@@ -66,8 +67,9 @@ const v1 = JSON.parse(readFileSync(V1, 'utf8'));
 const missing = [];
 
 // The bare name is whatever resolves. Trying the real paths rather than rewriting strings is what lets
-// the two broken entries come out right without a special case per entry.
-// 裸名就是**能解析到的那个**。试真实路径、而不是改写字符串，正是不必为那两条坏的各写一个特例的原因。
+// the three entries whose `$id` is not their file name come out right without a special case per entry.
+// 裸名就是**能解析到的那个**。试真实路径、而不是改写字符串，正是不必为那三条 `$id` 与文件名不同的条目
+// 各写一个特例的原因。
 const objects = v1.objects.map((o) => {
   const candidates = [join(ROOT, `schemas/${o.version}/${o.schema}`), join(ROOT, `schemas/${o.schema}`), join(ROOT, `schemas/${o.version}/${o.id}.schema.json`)];
   const hit = candidates.find((c) => existsSync(c));
@@ -91,9 +93,10 @@ const v2 = {
   license: v1.license,
   note:
     'Same index as v1, with `objects[].schema` written one way: the bare file name, resolved as ' +
-    '`schemas/<version>/<schema>` with `version` beside it. The `vN/` segment no longer appears inside ' +
-    'the file name, and the two entries v1 pointed at a non-existent `-vN` file now name the files that ' +
-    'exist (ADR-0007 §3 Q10). v1 is unchanged — see MIGRATION-registry-v2.md.',
+    '`schemas/<version>/<schema>` with `version` beside it. v1 held the schema\'s `$id` there, and ' +
+    'three `$id`s are not their file name (`sse-event`, `confirmation-request`, ' +
+    '`my-confirmation-item`); v2 writes the path instead (ADR-0007 §3 Q10). v1 is unchanged — see ' +
+    'MIGRATION-registry-v2.md.',
   schemasDir: v1.schemasDir,
   supportSchemas: v1.supportSchemas,
   objects,

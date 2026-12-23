@@ -9,11 +9,12 @@ is written. It is **additive** — v1 is unchanged, and nothing here obliges a c
 entry's own `version` beside it. The `vN/` segment no longer appears inside the file name: eight
 entries carried it as well as in `version`, which is one rule for the reader to know and buys nothing.
 
-Two entries also stop naming files that are not on disk. `sse-event` and `confirmation-request` carried
-a `-vN` suffix inside the file name that the real file does not have; v2 names
-`sse-event.schema.json` and `confirmation-request.schema.json`, which is what is there. That half is a
-**correction of a typo**, not a choice of encoding, and it is the frozen debt
-`runner/check-registry-paths.mjs` has been carrying — ADR-0007 §3 `Q10` settles both halves at once.
+Three entries also change what the field *means*. In v1 it held the schema's **`$id`**, and three
+schemas choose an `$id` that is not their file name — `sse-event` (`sse-event-v3.schema.json`),
+`confirmation-request` (`confirmation-request-v4.schema.json`) and `my-confirmation-item`
+(`my-confirmation-item-v3.schema.json`). v2 writes the path, so those three now name the files that
+exist. That is not a correction of a typo; it is the encoding change, and the gate reads both encodings
+against each other — ADR-0007 §3 `Q10` settles both halves at once.
 
 ## Who reads the registry today
 
@@ -32,7 +33,7 @@ this release and the nine places that read the index resolve by path. **The stri
 ## What to do
 
 1. Point the constant at `wire-schema-registry-v2.json`.
-2. Delete any rule-B handling and any special case for the two entries above — both exist only because
+2. Delete any rule-B handling and any special case for the three entries above — both exist only because
    of v1.
 3. **If you pick the contract up by file name rather than checking it out whole, widen the pattern.**
    A snapshot taken with a literal `wire-schema-registry.json` does not match `-v2`, and the drift check
@@ -66,10 +67,11 @@ working exactly as it does today, readings and allowances included.
 `schema` 现在**一律是裸文件名**，按 `schemas/<version>/<schema>` 解析，版本由条目自己的 `version` 带。`vN/`
 段不再出现在文件名里：有八条既写进了 `version`、也写进了文件名 —— 那让读的人多背一条规则，却什么也买不到。
 
-另两条也不再指向磁盘上不存在的文件。`sse-event` 与 `confirmation-request` 的文件名里带了个真文件没有的 `-vN`
-后缀；v2 写的是 `sse-event.schema.json` 与 `confirmation-request.schema.json`，也就是**实存的那两个**。这半边是
-**改错字**、不是选编码，而它正是 `runner/check-registry-paths.mjs` 一直背着的那笔**冻结的债** —— ADR-0007 §3
-的 `Q10` 把两半一并定下。
+另有三条改的是这个字段的**含义**。v1 里它装的是 schema 自己的 **`$id`**，而有三个 schema 的 `$id` 不是
+文件名 —— `sse-event`（`sse-event-v3.schema.json`）、`confirmation-request`
+（`confirmation-request-v4.schema.json`）、`my-confirmation-item`（`my-confirmation-item-v3.schema.json`）。
+v2 改写成路径，这三条于是都指向**实存的文件**。这**不是改错字**，是编码的更换；门禁把两套读法对着核 ——
+ADR-0007 §3 的 `Q10` 把两半一并定下。
 
 ## 今天谁在读这份索引
 
@@ -87,7 +89,7 @@ pin、放宽了快照拾取模式、常量改指 v2、删掉它的 B 规则分�
 ## 要做什么
 
 1. 常量改指 `wire-schema-registry-v2.json`。
-2. 删掉任何 B 规则的兼容代码、以及上面那两条的特例 —— 两者都只因 v1 而存在。
+2. 删掉任何 B 规则的兼容代码、以及上面那三条的特例 —— 两者都只因 v1 而存在。
 3. **若你是按文件名把契约「拾」过来的**（而不是整棵检出），**要把拾取模式放宽**。用字面
    `wire-schema-registry.json` 取的快照**匹配不到 `-v2`**，旁边那道漂移门于是**对它是瞎的**、却报「无漂移」
    —— 这是在 Java 线的 `sync-vectors.sh` 上实测到的：抬 pin 之后它的 `--check` 仍读作「190 文件、无漂移」。
