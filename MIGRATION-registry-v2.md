@@ -42,10 +42,11 @@ this release and the nine places that read the index resolve by path. **The stri
    become `wire-schema-registry*.json` **in every place that enumerates the snapshot at once**: widening
    only the pickup leaves the extra file never reported as extra.
 4. **⚠ If you key by `$id`, read it out of the file.** In v1 this field held the schema's own `$id`, and
-   an `$id` is not always the file name here — `sse-event.schema.json` carries
-   `sse-event-v3.schema.json`, and `side-effect-revoke` carries `v5/…`. For a consumer that used the
-   field as an `$id`, v2 is therefore **not the same index**: it will land on another version's file
-   without saying so. Resolve the path from `version` + `schema`, then read `$id` from the file.
+   an `$id` is not always the file name here — `schemas/v3/sse-event.schema.json` carries
+   `sse-event-v3.schema.json`, and `schemas/v7/side-effect-revoke.schema.json` carries `v7/…`. For a
+   consumer that used the field as an `$id`, v2 is therefore **not the same index**: it will land on
+   another version's file without saying so. Resolve the path from `version` + `schema`, then read `$id`
+   from the file.
 5. `runner/check-registry-paths.mjs --strict` is the gate to switch on **after** the consumers have
    moved: against v2 it has nothing left to allowlist.
 
@@ -96,8 +97,9 @@ pin、放宽了快照拾取模式、常量改指 v2、删掉它的 B 规则分�
    模式要变成 `wire-schema-registry*.json`，**且所有枚举这份快照的地方要一起改**：只放宽拾取，多出来的那个
    文件**永远不会被报成 extra**。
 4. **⚠ 若你按 `$id` 取用，请从文件里读它。** v1 那个字段装的是 schema 自己的 **`$id`**，而这里的 `$id`
-   **不总等于文件名** —— `sse-event.schema.json` 的是 `sse-event-v2.schema.json`，`side-effect-revoke` 的是
-   `v2/…`。对**把该字段当 `$id` 用**的消费方，v2 因此**不是同一份索引**：它会**静默落到另一个版本的文件**上。
+   **不总等于文件名** —— `schemas/v3/sse-event.schema.json` 的是 `sse-event-v3.schema.json`，
+   `schemas/v7/side-effect-revoke.schema.json` 的是 `v7/…`。对**把该字段当 `$id` 用**的消费方，v2 因此
+   **不是同一份索引**：它会**静默落到另一个版本的文件**上。
    做法：**由 `version` + `schema` 拼出路径解析**，再**从文件里读 `$id`**。
 5. `runner/check-registry-paths.mjs --strict` 是**消费方迁完之后**才开的那道门：对着 v2，它没有债可 allowlist。
 
