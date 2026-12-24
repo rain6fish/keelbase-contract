@@ -61,19 +61,21 @@ const schemaIdOf = (objId) => objects.find((o) => o.id === objId)?.schema ?? obj
 
 const loadFailures = [];
 const schemasById = new Map();
-// Sort by path so a duplicate `$id` is superseded deterministically by the higher version. The bare
-// `$id` is required for schemas with cross-file relative `$ref`, so `evidence-package` is published
-// under the same id in several version directories; without the sort, the winner depends on
-// `readdirSync` order (alphabetical on NTFS, not necessarily so on ext4). The main repository's
-// `wire-schema.spec.ts` already sorts its walk and asserts the higher version wins; this mirrors it.
-// 按路径排序，使同名 `$id` 由更高版本确定性地覆盖。带跨文件相对 `$ref` 的 schema 必须用裸 `$id`，
-// 故 `evidence-package` 在多个版本目录下同名发布；不排序时胜出者取决于 `readdirSync` 的顺序
-// （NTFS 上是字母序，ext4 上未必）。主仓的 `wire-schema.spec.ts` 已对遍历排序并断言高版本胜出；
-// 这里与之对齐。
+// Sort by **numeric** version so a duplicate `$id` is superseded deterministically by the higher
+// version. Lexicographic path order was enough while versions were single-digit; `v10` sorts before
+// `v9` as text, so the highest version would lose to the previous one. The bare `$id` is required
+// for schemas with cross-file relative `$ref`, so `evidence-package` is published under the same id
+// in several version directories. The main repository's `wire-schema.spec.ts` sorts the same way and
+// asserts the higher version wins; this mirrors it.
+// 按**数值**版本排序，使同名 `$id` 由更高版本确定性地覆盖。版本还是一位数时按路径字典序就够了；
+// `v10` 作为文本排在 `v9` 之前，最高版本反而会被上一版压掉。带跨文件相对 `$ref` 的 schema 必须用裸
+// `$id`，故 `evidence-package` 在多个版本目录下同名发布。主仓的 `wire-schema.spec.ts` 用同一套排序
+// 并断言高版本胜出；这里与之对齐。
+const versionOfPath = (p) => Number(/(?:^|\/)v(\d+)\//.exec(p)?.[1] ?? 0);
 const schemaFiles = readdirSync(SCHEMAS_ROOT, { recursive: true })
   .map((f) => String(f).replace(/\\/g, '/'))
   .filter((f) => f.endsWith('.schema.json'))
-  .sort();
+  .sort((a, b) => versionOfPath(a) - versionOfPath(b) || a.localeCompare(b));
 for (const f of schemaFiles) {
   const schema = JSON.parse(readFileSync(join(SCHEMAS_ROOT, f), 'utf8'));
   if (!schema.$id) { loadFailures.push(`schema 缺 $id: ${f}`); continue; }

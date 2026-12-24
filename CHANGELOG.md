@@ -5,6 +5,62 @@
 
 ---
 
+## v1.31.0 — 2026-12-24
+
+**MINOR — the period evidence package signs its own statement of what it cannot show.**
+
+**What changed**
+
+`evidence-package` moves to **v10**. The new `keelbase-audit-evidence/10` branch is the `/9` shape
+plus a **required, signed** top-level `coverage` statement: the same object the `/4` evidence root
+already carries — `registryRevision`, `scope`, `sources`, `verdict`, `gaps` — declaring what the
+package was read from and what that reading cannot show. It is written from the off-chain fact set
+by the runtime and placed after `rowRoles`, before `exportedAt`, so a package whose declaration is
+later rewritten no longer verifies. The reference signed-bytes function gains `/10`, a conformance
+case (`package-10-coverage-appended`) pins the exact bytes and MAC, and the registry lists the v10
+schema and sample beside the frozen versions. `/1`–`/9` remain valid and byte-for-byte unchanged.
+
+The schema loader now orders version directories **numerically**. Sorting paths as text put `v10`
+before `v9`, so the highest version lost to the previous one while the samples were validated; this
+was latent while every version was a single digit.
+
+**Why**
+
+The evidence root has carried a signed coverage statement since `/4`: if the declaration is outside
+the signed bytes, it can be rewritten after export into a prettier one and still verify — decoration,
+not evidence. The period package — the artifact most likely to be read as a total ledger — lacked
+it, so its silence was the one most likely to be taken for completeness. `/10` closes that gap on
+the same terms.
+
+**Impact on consumers.** A consumer validating as `/9` rejects a `/10` package (the `format`
+constant differs), so consumers follow the version. Replaying the conformance corpus gains one case;
+nothing published is rewritten. A consumer tracking the version line advances its pin by one MINOR.
+
+**MINOR —— 周期证据包把「自己看不了什么」声明签进包里。**
+
+**改了什么**
+
+`evidence-package` 升到 **v10**。新的 `keelbase-audit-evidence/10` 分支是 `/9` 形状再加一个
+**必填、入签**的顶层 `coverage` 声明：与 `/4` 证据根已经携带的是同一个对象 —— `registryRevision`、
+`scope`、`sources`、`verdict`、`gaps` —— 说明这份包从什么读来、这么读看不了什么。它由运行时从
+链外事实集写出，放在 `rowRoles` 之后、`exportedAt` 之前，故事后改写这份声明的包不再能验过。
+参考入签字节函数接纳 `/10`，一条一致性用例（`package-10-coverage-appended`）钉住精确字节与 MAC，
+registry 在冻结版本旁登记 v10 的 schema 与样例。`/1`–`/9` 仍合法且逐字节未变。
+
+schema 加载器改为按**数值**排序版本目录。按文本排路径会把 `v10` 排在 `v9` 之前，于是校验样例时
+最高版本反而被上一版压掉；在所有版本都是一位数时，这是潜藏的。
+
+**为什么**
+
+证据根自 `/4` 起就带着入签的覆盖声明：声明若在签名之外，导出之后可以被改写成更漂亮的版本而仍然
+验过 —— 那只是装饰，不是证据。周期包 —— 最容易被读成一本完整总账的那件产物 —— 此前没有这份声明，
+它的沉默也就最容易被当成完整。`/10` 以同一套条件补上这个缺口。
+
+**对消费方的影响。** 按 `/9` 校验的消费者会拒掉 `/10` 包（`format` 常量不同），故消费方须跟上版本。
+重放一致性语料多一条用例；已发布的内容一个字节都不重写。跟踪版本线的消费方把 pin 前进一个 MINOR。
+
+---
+
 ## v1.30.0 — 2026-12-23
 
 **MINOR — one normalization rule for the contract version string, pinned by a vector.**
